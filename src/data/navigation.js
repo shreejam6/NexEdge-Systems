@@ -9,9 +9,7 @@ export const mainNav = [
   { label: 'Contact', id: 'contact' },
 ]
 
-export const secondaryNav = [
-  { label: 'Insights', id: 'insights' },
-]
+export const secondaryNav = []
 
 export const legalNav = [
   { label: 'Privacy Policy', to: '/privacy-policy' },

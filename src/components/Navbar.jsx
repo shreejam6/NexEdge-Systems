@@ -211,7 +211,7 @@ export default function Navbar() {
                   <motion.span
                     layoutId="nav-active"
                     transition={{ type: 'spring', stiffness: 420, damping: 36 }}
-                    className="absolute inset-x-3 -bottom-[17px] h-[2px] rounded-full bg-gradient-to-r from-sky to-lime shadow-[0_0_12px_rgb(57_131_255/0.8)]"
+                    className="absolute inset-x-3 -bottom-[17px] h-[2px] rounded-full bg-gradient-to-r from-aqua to-mint shadow-[0_0_12px_rgb(110_172_233/0.8)]"
                     aria-hidden="true"
                   />
                 )}
@@ -237,7 +237,10 @@ export default function Navbar() {
 
         <div className="flex items-center gap-2">
           <span className="hidden sm:block">
-            <Button to="/#contact" size="sm" arrow onClick={closeAll}>Let&apos;s Talk</Button>
+            <AnchorLink to="/#contact" onClick={closeAll} className="group inline-flex items-center">
+              <span className="inline-flex h-10 items-center rounded-full bg-brand px-5 font-display text-sm font-semibold text-white transition-colors group-hover:bg-sky">Let&apos;s Talk</span>
+              <span className="-ml-1 inline-flex h-10 w-10 items-center justify-center rounded-full bg-mint text-ink transition-transform duration-300 group-hover:rotate-45" aria-hidden="true"><ArrowUpRight className="h-4 w-4" strokeWidth={2.2} /></span>
+            </AnchorLink>
           </span>
           <button
             type="button"

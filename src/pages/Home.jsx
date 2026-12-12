@@ -1,19 +1,14 @@
 import Hero from '../sections/Hero'
-import About from '../sections/About'
-import Services from '../sections/Services'
-import Solutions from '../sections/Solutions'
-import Products from '../sections/Products'
-import WhyUs from '../sections/WhyUs'
-import Work from '../sections/Work'
-import Insights from '../sections/Insights'
-import Contact from '../sections/Contact'
+import About from '../sections/v2/About'
+import Services from '../sections/v2/Services'
+import Solutions from '../sections/v2/Solutions'
+import Work from '../sections/v2/Work'
+import Products from '../sections/v2/Products'
+import { ContactBlock } from '../sections/v2/Closing'
 import { useSEO } from '../hooks/useSEO'
 import { homeSeo } from '../data/seo'
 
-/**
- * The whole NexEdge Systems website as one continuous page. Every section sits
- * on the same dark canvas, so scrolling flows without visible breaks.
- */
+/** The NexEdge Systems website as one continuous page (2027 redesign). */
 export default function Home() {
   useSEO({ fullTitle: homeSeo.title, description: homeSeo.description, path: '/' })
   return (
@@ -22,11 +17,9 @@ export default function Home() {
       <About />
       <Services />
       <Solutions />
-      <Products />
-      <WhyUs />
       <Work />
-      <Insights />
-      <Contact />
+      <Products />
+      <ContactBlock />
     </>
   )
 }

@@ -38,7 +38,7 @@ const nextSteps = [
  * Contact & demo requests. Other sections pre-fill it via the URL:
  *   /?service=<slug>#contact, /?industry=<name>#contact, /?enquiry=demo&product=<slug>#contact
  */
-export default function Contact() {
+export default function Contact({ intro }) {
   const [params] = useSearchParams()
   const serviceParam = params.get('service') ?? ''
   const serviceTitle = getService(serviceParam)?.title ?? getProductSolution(serviceParam)?.name ?? ''
@@ -58,12 +58,14 @@ export default function Contact() {
       <Glow className="-top-20 left-1/4" size="h-[640px] w-[900px]" color="bg-brand/20" />
 
       {/* Closing statement flows straight into the form */}
-      <SectionHeading
+      {intro ?? (
+        <SectionHeading
         align="center"
         eyebrow="08 · Contact"
         title="Have an Idea? Let's Build It."
         description="Tell us a little about your business and what you need. We'll come back with a clear next step."
       />
+      )}
 
       <div className="mt-14 grid gap-5 lg:grid-cols-[1.45fr_1fr] lg:items-start">
         <Reveal className={`p-6 sm:p-10 ${panel}`}>

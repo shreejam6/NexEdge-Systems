@@ -12,12 +12,17 @@
   --color-brand-700: #1047b8;  /* Pressed / hover of primary */
   --color-sky: #3983ff;        /* Electric Blue — hover, links, gradients */
   --color-lime: #8bd64a;       /* Innovation Green — status & small accents */
+  --color-aqua: #6eace9;       /* Soft blue for fills, gradients and accents */
+  --color-mint: #80c685;       /* Soft green for fills, gradients and accents */
+  --color-leaf: #80c685;       /* Green for small text and icons */
 
   /* Surfaces */
   --color-ink: #080e1c;        /* Deep Navy — main background */
   --color-ink-2: #0d1628;      /* Dark Surface — cards and sections */
   --color-ink-3: #131f34;      /* Elevated Surface — modals, raised cards */
   --color-edge: #24324a;       /* Border */
+  --color-fg: #ffffff;         /* Strong text and hairlines (with opacity) */
+  --color-night: #080e1c;      /* Dark overlays on photos and videos */
 
   /* Text */
   --color-mist: #f5f8ff;       /* Primary text */
@@ -278,3 +283,18 @@
   .fx-sheen::after { display: none; }
   .nexus-pulse { display: none; }
 }
+
+/* ------------------------------------------------------------------
+   Redesign kit: gradient words, scrolling band, spinning text badge
+   ------------------------------------------------------------------ */
+@utility text-brand-grad {
+  background-image: linear-gradient(90deg, #6eace9, #80c685);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+@keyframes v2-marquee { to { transform: translate3d(-50%, 0, 0); } }
+.v2-marquee { animation: v2-marquee 38s linear infinite; }
+@keyframes v2-spin { to { transform: rotate(360deg); } }
+.v2-spin { animation: v2-spin 16s linear infinite; }
+@media (prefers-reduced-motion: reduce) { .v2-marquee, .v2-spin { animation: none; } }

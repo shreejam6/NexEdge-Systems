@@ -11,7 +11,7 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { Tilt } from '../components/fx/Motion'
 import { panel, panelHover } from '../components/ui/styles'
 
-export default function Insights() {
+export default function Insights({ intro }) {
   const [cat, setCat] = useState('All')
   const [open, setOpen] = useState(null)
   const close = useCallback(() => setOpen(null), [])
@@ -19,11 +19,13 @@ export default function Insights() {
 
   return (
     <Section id="insights">
-      <SectionHeading
+      {intro ?? (
+        <SectionHeading
         eyebrow="07 · Insights"
         title="Ideas on technology, software and business."
         description="Practical thinking for business owners on building, automating and growing with technology."
       />
+      )}
       <Reveal className="mt-12 flex flex-col gap-4">
         <FilterChips label="Filter articles by category" options={['All', ...postCategories]} value={cat} onChange={setCat} />
         <p className="inline-flex items-center gap-2 text-xs text-amber-200/80">

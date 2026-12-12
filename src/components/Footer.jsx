@@ -1,31 +1,51 @@
 import { Link } from 'react-router-dom'
+import { Clock, Mail, MapPin, Phone } from 'lucide-react'
 import AnchorLink from './AnchorLink'
-import { Mail, MapPin, Phone } from 'lucide-react'
 import Logo from './Logo'
 import { InstagramIcon, LinkedInIcon, WhatsAppIcon } from './icons/SocialIcons'
 import { site } from '../data/site'
-import { featuredServices } from '../data/services'
+import { services } from '../data/services'
 import { industries } from '../data/industries'
-import { productSolutions, products } from '../data/products'
 import { legalNav } from '../data/navigation'
 import { whatsappLink } from '../config'
 
-function Column({ title, links }) {
+const YEAR = new Date().getFullYear()
+
+const quickLinks = [
+  { label: 'Home', to: '/#top' },
+  { label: 'About', to: '/#about' },
+  { label: 'Work', to: '/#portfolio' },
+  { label: 'Products', to: '/#products' },
+]
+
+function Column({ title, children }) {
   return (
     <div>
-      <h3 className="eyebrow text-slate-500">{title}</h3>
-      <ul className="mt-5 space-y-3">
-        {links.map((l) => (
-          <li key={l.to}>
-            <AnchorLink to={l.to} className="text-[14px] text-slate-300 transition-colors hover:text-white">{l.label}</AnchorLink>
-          </li>
-        ))}
-      </ul>
+      <h3 className="font-display text-lg font-bold text-white">{title}</h3>
+      <ul className="mt-5 space-y-3">{children}</ul>
     </div>
   )
 }
 
-const YEAR = new Date().getFullYear()
+function Dot({ to, children }) {
+  return (
+    <li className="flex items-center gap-2.5 text-[14px] text-slate-300">
+      <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-mint" aria-hidden="true" />
+      <AnchorLink to={to} className="transition-colors hover:text-white">{children}</AnchorLink>
+    </li>
+  )
+}
+
+function ContactRow({ icon: I, children }) {
+  return (
+    <li className="flex items-start gap-3.5 text-[14px] text-slate-300">
+      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-aqua to-mint text-ink">
+        <I className="h-4 w-4" aria-hidden="true" />
+      </span>
+      <span className="min-w-0 pt-2.5 break-words">{children}</span>
+    </li>
+  )
+}
 
 export default function Footer() {
   const wa = whatsappLink()
@@ -36,53 +56,57 @@ export default function Footer() {
   ].filter((s) => s.href)
 
   return (
-    <footer className="relative text-white">
-      <div className="container-x pt-12 pb-10">
-        <div className="grid gap-14 lg:grid-cols-[1.4fr_2.6fr]">
+    <footer className="relative border-t border-white/10 text-white">
+      <div className="container-x pt-16 pb-10">
+        <div className="grid gap-12 lg:grid-cols-[1.3fr_1fr_1fr_1.3fr]">
           <div>
             <AnchorLink to="/#top" aria-label="NexEdge Systems — home"><Logo variant="full" /></AnchorLink>
-            <p className="mt-6 max-w-sm text-[15px] leading-relaxed text-slate-400">
-              A technology and software development company helping businesses innovate, automate and scale through custom software, CRM systems, automation and data.
-            </p>
-            <ul className="mt-8 space-y-3 text-[14px] text-slate-300">
-              <li><a href={`mailto:${site.contact.email}`} className="inline-flex items-center gap-3 hover:text-white"><Mail className="h-4 w-4 text-sky" aria-hidden="true" />{site.contact.email}</a></li>
-              {site.contact.phones.map((p) => (
-                <li key={p.href}><a href={`tel:${p.href}`} className="inline-flex items-center gap-3 hover:text-white"><Phone className="h-4 w-4 text-sky" aria-hidden="true" /><span>{p.name} <span className="text-slate-500">·</span> {p.display}</span></a></li>
+            <ul className="mt-7 flex flex-wrap gap-x-4 gap-y-2 text-[14px] text-slate-300">
+              {quickLinks.map((l) => (
+                <li key={l.to}><AnchorLink to={l.to} className="hover:text-white">{l.label}</AnchorLink></li>
               ))}
-              <li className="flex items-start gap-3"><MapPin className="mt-0.5 h-4 w-4 text-sky" aria-hidden="true" /><span>{site.contact.address.join(', ')}</span></li>
             </ul>
-            <div className="mt-8 flex gap-2">
-              {socials.map(({ label, href, Icon }) => (
-                <a key={label} href={href} target="_blank" rel="noopener noreferrer" aria-label={`NexEdge Systems on ${label}`}
-                  className="flex h-10 w-10 items-center justify-center rounded-lg border border-white/10 text-slate-300 transition-colors hover:border-white/25 hover:text-white">
-                  <Icon className="h-4 w-4" />
-                </a>
-              ))}
-            </div>
+            <p className="mt-6 max-w-sm text-[14px] leading-relaxed text-slate-400">{site.description}</p>
           </div>
 
-          <div className="grid grid-cols-2 gap-10 sm:grid-cols-4">
-            <Column title="Company" links={[
-              { label: 'About Us', to: '/#about' }, { label: 'Portfolio', to: '/#portfolio' },
-              { label: 'Insights', to: '/#insights' }, { label: 'Contact', to: '/#contact' },
-            ]} />
-            <Column title="Services" links={[...featuredServices.map((s) => ({ label: s.homeTitle ?? s.title, to: `/services/${s.slug}` })), { label: 'All services', to: '/#services' }]} />
-            <Column title="Industries" links={industries.map((i) => ({ label: i.title, to: `/#solution-${i.slug}` }))} />
-            <Column title="Products" links={[...products.map((p) => ({ label: p.name, to: `/#${p.slug}` })), ...productSolutions.map((x) => ({ label: x.short, to: `/services/${x.slug}` })), { label: 'Request a demo', to: '/?enquiry=demo#contact' }]} />
-          </div>
+          <Column title="Solutions">
+            {industries.map((i) => <Dot key={i.slug} to={`/#solution-${i.slug}`}>{i.title}</Dot>)}
+          </Column>
+
+          <Column title="Services">
+            {services.filter((s) => s.featured).map((s) => <Dot key={s.slug} to={`/services/${s.slug}`}>{s.title}</Dot>)}
+            <Dot to="/#services">All services</Dot>
+          </Column>
+
+          <Column title="Contact">
+            <ContactRow icon={Phone}>
+              {site.contact.phones.map((p) => (
+                <a key={p.href} href={`tel:${p.href}`} className="block hover:text-white">{p.name}: {p.display}</a>
+              ))}
+            </ContactRow>
+            <ContactRow icon={Mail}><a href={`mailto:${site.contact.email}`} className="hover:text-white">{site.contact.email}</a></ContactRow>
+            <ContactRow icon={MapPin}>{site.contact.address.join(', ')}</ContactRow>
+            <ContactRow icon={Clock}>{site.contact.hours}</ContactRow>
+            {socials.length > 0 && (
+              <li className="flex items-center gap-3 pt-2">
+                <span className="text-[14px] font-semibold text-white">Follow on:</span>
+                {socials.map(({ label, href, Icon }) => (
+                  <a key={label} href={href} target="_blank" rel="noopener noreferrer" aria-label={`NexEdge Systems on ${label}`}
+                    className="flex h-9 w-9 items-center justify-center rounded-full border border-white/15 text-slate-300 transition-colors hover:border-mint hover:text-leaf">
+                    <Icon className="h-4 w-4" />
+                  </a>
+                ))}
+              </li>
+            )}
+          </Column>
         </div>
 
-        <div className="mt-20 border-t border-white/8 pt-10">
-          <p className="font-display text-[15vw] leading-[0.88] font-extrabold tracking-tighter text-white/[0.06] select-none sm:text-[12vw] xl:text-[9.5rem]" aria-hidden="true">
-            WE BUILD<br />WHAT&apos;S NEXT.
-          </p>
-          <div className="mt-10 flex flex-col gap-4 text-[13px] text-slate-500 md:flex-row md:items-center md:justify-between">
-            <p>© {YEAR} {site.legalName}. All rights reserved. · {site.subTagline}</p>
-            <ul className="flex flex-wrap gap-6">
-              {legalNav.map((l) => <li key={l.to}><Link to={l.to} className="hover:text-white">{l.label}</Link></li>)}
-              <li><a href="/sitemap.xml" className="hover:text-white">Sitemap</a></li>
-            </ul>
-          </div>
+        <div className="mt-14 flex flex-col gap-4 border-t border-white/10 pt-8 text-[13px] text-slate-500 md:flex-row md:items-center md:justify-between">
+          <p>Copyright © {YEAR} | {site.legalName} | All rights reserved.</p>
+          <ul className="flex flex-wrap gap-6">
+            {legalNav.map((l) => <li key={l.to}><Link to={l.to} className="hover:text-white">{l.label}</Link></li>)}
+            <li><a href="/sitemap.xml" className="hover:text-white">Sitemap</a></li>
+          </ul>
         </div>
       </div>
     </footer>
