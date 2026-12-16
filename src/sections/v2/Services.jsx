@@ -13,11 +13,11 @@ export default function Services() {
         <div className="lg:sticky lg:top-28 lg:self-start">
           <Reveal>
             <Eyebrow>Services</Eyebrow>
-            <Title>How we help you <Hl>grow</Hl> and <Hl>automate</Hl></Title>
+            <Title>From plant data to <Hl>better decisions</Hl></Title>
             <p className="mt-6 max-w-md text-[1.05rem] leading-relaxed text-slate-300">
-              From the first website to the software that runs your operations, we design, build and support technology around the way your business works.
+              Four services, built on the data your plant already records: live automation screens, process performance monitoring, business intelligence and predictive models that tell your teams what to do next.
             </p>
-            <PillButton to="/#contact" className="mt-9">Discuss Your Project</PillButton>
+            <PillButton to="/#contact" className="mt-9">Discuss Your Plant</PillButton>
           </Reveal>
         </div>
 

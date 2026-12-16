@@ -3,7 +3,8 @@ import Reveal from '../../components/ui/Reveal'
 import { Stagger, StaggerItem } from '../../components/fx/Motion'
 import { Eyebrow, Hl, PillButton, SpinBadge, Title } from '../../components/v2/Kit'
 import { site } from '../../data/site'
-import { clients } from '../../data/clients'
+import Icon from '../../components/icons/Icon'
+import { dashboards, projects } from '../../data/projects'
 import { services } from '../../data/services'
 import { industries } from '../../data/industries'
 
@@ -13,8 +14,8 @@ const initials = (name) => name.split(' ').map((w) => w[0]).slice(0, 2).join('')
 const facts = [
   { value: String(services.length), label: 'Technology services' },
   { value: String(industries.length), label: 'Industries we build for' },
-  { value: String(clients.length), label: 'Client brands on our work' },
-  { value: '24/7', label: 'Available, all days' },
+  { value: String(projects.length), label: 'Case studies' },
+  { value: String(dashboards.length), label: 'Demo dashboards to explore' },
 ]
 
 function FounderCard({ f }) {
@@ -44,15 +45,15 @@ export default function About() {
         <div>
           <Reveal className="flex items-center gap-4">
             <div className="flex -space-x-3">
-              {clients.map((c) => (
-                <span key={c.name} className="flex h-12 w-12 items-center justify-center overflow-hidden rounded-full border-2 border-white bg-white p-1.5 shadow-sm" title={c.name}>
-                  <img src={c.logo} alt={c.name} className="max-h-full max-w-full object-contain" loading="lazy" />
+              {industries.map((i) => (
+                <span key={i.slug} className="flex h-12 w-12 items-center justify-center rounded-full border-2 border-night bg-gradient-to-br from-aqua to-mint text-ink shadow-sm" title={i.title}>
+                  <Icon name={i.icon} className="h-5 w-5" />
                 </span>
               ))}
             </div>
             <p className="text-sm leading-snug text-slate-300">
-              <span className="block font-display text-lg font-bold text-white">{clients.length} client brands</span>
-              trust our work
+              <span className="block font-display text-lg font-bold text-white">Built for industry</span>
+              power, metals, process &amp; manufacturing
             </p>
           </Reveal>
 
@@ -73,7 +74,7 @@ export default function About() {
           <Eyebrow>About {site.name}</Eyebrow>
           <Title>More than technology.<br />A <Hl>partner in progress.</Hl></Title>
           <p className="mt-6 text-lg leading-relaxed text-white sm:text-xl">
-            We don&apos;t just build software. We build solutions that move businesses forward, and we stay with you after launch.
+            We don&apos;t just build dashboards. We turn plant data into decisions your operators, engineers and managers can act on, and we stay with you after go-live.
           </p>
           <p className="mt-5 text-[1.05rem] leading-relaxed text-slate-300">{site.description}</p>
 

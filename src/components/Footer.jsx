@@ -15,7 +15,7 @@ const quickLinks = [
   { label: 'Home', to: '/#top' },
   { label: 'About', to: '/#about' },
   { label: 'Work', to: '/#portfolio' },
-  { label: 'Products', to: '/#products' },
+  { label: 'Dashboards', to: '/#dashboards' },
 ]
 
 function Column({ title, children }) {
@@ -69,7 +69,7 @@ export default function Footer() {
             <p className="mt-6 max-w-sm text-[14px] leading-relaxed text-slate-400">{site.description}</p>
           </div>
 
-          <Column title="Solutions">
+          <Column title="Industries">
             {industries.map((i) => <Dot key={i.slug} to={`/#solution-${i.slug}`}>{i.title}</Dot>)}
           </Column>
 

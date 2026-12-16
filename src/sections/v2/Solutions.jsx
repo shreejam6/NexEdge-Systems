@@ -5,24 +5,21 @@ import Icon from '../../components/icons/Icon'
 import Reveal from '../../components/ui/Reveal'
 import { Hl, PillButton, SectionIntro } from '../../components/v2/Kit'
 import { industries } from '../../data/industries'
-import { projects } from '../../data/projects'
+import { getDashboard, getProject } from '../../data/projects'
 
-/** A real project screen per industry, where we have one. */
-const shotFor = {
-  'real-estate': 'nexcrm-real-estate-crm',
-  education: 'yes-academy-tl-dashboard',
-  business: 'oam-billing-software',
-  ecommerce: 'house-of-mandala-art-website',
-}
-
+/** A screen from our work for each industry: a case study or a demo dashboard (sample data). */
 function Visual({ industry }) {
-  const project = projects.find((p) => p.slug === shotFor[industry.slug])
-  if (project?.video?.poster) {
+  const project = getProject(industry.demo)
+  const dash = getDashboard(industry.demo)
+  const shot = project ? { img: project.video.poster, title: project.title, kind: 'Case study', href: '/#portfolio' } : dash && { img: dash.poster, title: dash.title, kind: 'Demo dashboard', href: dash.href }
+  if (shot) {
     return (
       <figure className="overflow-hidden rounded-2xl border border-white/10 bg-ink">
-        <img src={project.video.poster} alt={`${project.title}: screen from the project`} className="aspect-video w-full object-cover" loading="lazy" />
+        <a href={shot.href} {...(dash && !project ? { target: '_blank', rel: 'noopener' } : {})} className="block">
+          <img src={shot.img} alt={`${shot.title}: ${shot.kind.toLowerCase()} screen, sample data`} className="aspect-video w-full object-cover object-top" loading="lazy" />
+        </a>
         <figcaption className="border-t border-white/10 px-5 py-3 text-[13px] text-slate-400">
-          From our work: <span className="font-semibold text-white">{project.title}</span>
+          {shot.kind}: <span className="font-semibold text-white">{shot.title}</span> · sample data
         </figcaption>
       </figure>
     )
@@ -63,7 +60,7 @@ export default function Solutions() {
     <section id="solutions" className="relative py-16 sm:py-20 lg:py-28">
       {industries.map((i) => <span key={i.slug} id={`solution-${i.slug}`} className="absolute top-0 scroll-mt-24" aria-hidden="true" />)}
       <div className="container-x">
-        <SectionIntro center eyebrow="Our Solutions" title={<>Technology built for <Hl>your industry</Hl></>} />
+        <SectionIntro center eyebrow="Industries" title={<>Analytics built for <Hl>your plant</Hl></>} />
 
         <Reveal className="mt-12 border-b border-white/10">
           <div role="tablist" aria-label="Industries" className="no-scrollbar -mx-5 flex gap-2 overflow-x-auto px-5 sm:mx-0 sm:justify-between sm:px-0">
@@ -113,7 +110,7 @@ export default function Solutions() {
                   ))}
                 </ul>
                 <PillButton to={`/?industry=${encodeURIComponent(industry.title)}#contact`} className="mt-6">
-                  Discuss a {industry.title} project
+                  Discuss Your Plant
                 </PillButton>
               </div>
               <Visual industry={industry} />
