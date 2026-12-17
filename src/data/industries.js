@@ -66,9 +66,10 @@ export const industries = [
       { title: 'OEE & downtime analysis', text: 'Availability, performance and quality losses, with their causes.' },
       { title: 'Predictive maintenance', text: 'Condition monitoring and failure prediction for critical machines.' },
       { title: 'Production BI', text: 'Shift, day and month views for plant heads and leadership.' },
+      { title: 'Paper & Excel to apps', text: 'Log sheets, checklists and shift reports that fill in, check and send themselves.' },
     ],
-    features: ['OEE', 'Downtime analysis', 'Machine health', 'Energy monitoring', 'Shift reports'],
-    demo: 'unit-overview',
+    features: ['OEE', 'Downtime analysis', 'Digital log sheets', 'Machine health', 'Energy monitoring', 'Shift reports'],
+    demo: 'shop-floor-digital-logbook',
   },
   {
     slug: 'process-industries',

@@ -62,6 +62,15 @@ const meta = {
       a: 'It depends on the equipment and the problem. We start with a short feasibility study on the data you already have, and tell you honestly whether it is enough before any model is built.',
     },
   },
+  'shop-floor-automation': {
+    title: 'Shop Floor Automation | Replace Excel & Paper Log Sheets',
+    h1: 'Shop Floor & Manual Process Automation',
+    description: 'Shop floor automation for manufacturing plants: digital log sheets, automatic shift reports, downtime and OEE tracking, checklists and work orders in place of paper and Excel.',
+    faq: {
+      q: 'Can we keep using Excel?',
+      a: 'Yes. We can import your existing Excel records, and every report can be downloaded to Excel. The difference is that nobody has to retype readings or build the report by hand.',
+    },
+  },
 }
 
 const fromService = (s) => ({
@@ -98,5 +107,5 @@ export const getServicePage = (slug) => servicePages.find((p) => p.slug === slug
 export const homeSeo = {
   title: 'NexEdge Systems | Industrial Automation, Process Monitoring & Predictive Maintenance',
   description:
-    'NexEdge Systems builds industrial automation dashboards, process monitoring, business intelligence and predictive maintenance systems for power plants, metals and manufacturing companies.',
+    'NexEdge Systems builds industrial automation dashboards, process monitoring, business intelligence, predictive maintenance and shop floor automation for power plants, metals and manufacturing companies.',
 }

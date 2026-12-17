@@ -15,7 +15,7 @@ export default function Services() {
             <Eyebrow>Services</Eyebrow>
             <Title>From plant data to <Hl>better decisions</Hl></Title>
             <p className="mt-6 max-w-md text-[1.05rem] leading-relaxed text-slate-300">
-              Four services, built on the data your plant already records: live automation screens, process performance monitoring, business intelligence and predictive models that tell your teams what to do next.
+              Five services, built on the data your plant already records: live automation screens, process performance monitoring, business intelligence, predictive models, and apps that replace the paper and Excel work on your shop floor.
             </p>
             <PillButton to="/#contact" className="mt-9">Discuss Your Plant</PillButton>
           </Reveal>

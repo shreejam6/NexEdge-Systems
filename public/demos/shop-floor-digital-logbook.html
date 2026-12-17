@@ -1,0 +1,608 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Shop Floor Digital Logbook · Concept demo · NexEdge Systems</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700;800&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --or:#ff7b22; --gr:#3ad97f; --cy:#2fc8f7; --rd:#ff5a6a; --am:#ffbf3c;
+  --ink:#eef4fb; --ink2:#cad6e7; --ink3:#94a9c5; --ink4:#6b85a5;
+  --line:rgba(130,170,220,.13); --line2:rgba(130,170,220,.26);
+  --card:rgba(10,26,50,.78);
+  --tri:linear-gradient(90deg,#ff7b22 0 33.33%,#97a8bc 33.33% 66.66%,#3ad97f 66.66% 100%);
+  --sans:'Manrope','Segoe UI',system-ui,sans-serif; --mono:'JetBrains Mono',ui-monospace,Consolas,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#06111f;overflow:hidden;color:var(--ink);font-family:var(--sans)}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+.num{font-variant-numeric:tabular-nums}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1200px;transform-origin:0 0;overflow:hidden;
+  background:
+    radial-gradient(44% 36% at 0% 0%,rgba(255,123,34,.10),transparent 72%),
+    radial-gradient(44% 36% at 100% 100%,rgba(58,217,127,.10),transparent 72%),
+    radial-gradient(62% 54% at 50% 50%,#0f2748 0%,#0a1a33 60%,#071326 100%)}
+#stage::before{content:"";position:absolute;inset:0;pointer-events:none;
+  background-image:radial-gradient(rgba(140,175,225,.07) 1px,transparent 1.2px);background-size:22px 22px}
+
+/* header */
+.hd{position:absolute;left:0;right:0;top:0;height:64px;display:flex;align-items:center;gap:22px;padding:0 20px;background:linear-gradient(180deg,#0c1f3b,#081729)}
+.hd::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:var(--tri)}
+.br{font-size:18px;white-space:nowrap;padding-right:22px;border-right:1px solid var(--line2);line-height:32px}
+.br b{font-weight:800;color:#fff}.br span{font-weight:700;color:#2aa9f3;margin-left:.45em}
+.bc{display:flex;align-items:center;gap:10px;font-size:16px;font-weight:600;color:var(--ink3);white-space:nowrap}
+.bc i{font-style:normal;color:var(--ink4)}.bc b{color:#fff;font-weight:700}
+.sw{margin-left:auto;display:flex;gap:4px;padding:4px;border-radius:9px;border:1px solid var(--line2);background:rgba(6,17,31,.55)}
+.sw button{padding:8px 16px;border-radius:6px;font-size:15px;font-weight:700;color:var(--ink3);display:flex;align-items:center;gap:8px}
+.sw button:hover{color:#fff;background:rgba(255,255,255,.07)}
+.sw button.on{background:var(--cy);color:#04202f;box-shadow:0 0 14px rgba(47,200,247,.4)}
+.sw button em{font-style:normal;font:700 11px/1 var(--mono);padding:3px 6px;border-radius:999px;background:rgba(255,90,106,.9);color:#fff}
+.sw button.on em{background:#04202f;color:#fff}
+.clk{font:600 15px/1 var(--mono);color:var(--ink2);white-space:nowrap}
+
+/* KPI strip */
+.kp{position:absolute;left:20px;right:20px;top:78px;height:124px;display:grid;grid-template-columns:repeat(6,1fr);gap:14px}
+.k{position:relative;border:1px solid var(--line2);border-radius:12px;background:var(--card);padding:14px 18px;overflow:hidden}
+.k::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--c,var(--cy))}
+.k p{font:700 12px/1 var(--mono);letter-spacing:.1em;color:var(--ink3);text-transform:uppercase}
+.k b{display:block;margin-top:12px;font:800 34px/1 var(--sans);color:#fff}
+.k b small{font-size:16px;font-weight:700;color:var(--ink3);margin-left:6px}
+.k span{display:block;margin-top:9px;font-size:13px;font-weight:600;color:var(--ink3)}
+.bar{position:absolute;left:18px;right:18px;bottom:9px;height:4px;border-radius:4px;background:rgba(255,255,255,.08)}
+.bar i{display:block;height:100%;border-radius:4px;background:var(--c,var(--cy));transition:width .5s}
+
+/* panels */
+.pn{position:absolute;left:20px;right:20px;top:218px;bottom:58px;display:none}
+.pn.on{display:block}
+.card{position:absolute;border:1px solid var(--line2);border-radius:14px;background:var(--card);overflow:hidden}
+.ch{height:52px;display:flex;align-items:center;gap:12px;padding:0 20px;border-bottom:1px solid var(--line)}
+.ch h2{font-size:17px;font-weight:800;color:#fff;letter-spacing:.01em}
+.ch p{font-size:13px;font-weight:600;color:var(--ink4)}
+.ch .r{margin-left:auto;display:flex;gap:10px;align-items:center}
+.tag{font:700 11px/1 var(--mono);letter-spacing:.08em;padding:6px 10px;border-radius:999px;border:1px solid var(--line2);color:var(--ink2)}
+.btn{padding:10px 18px;border-radius:9px;font-size:15px;font-weight:800;background:var(--cy);color:#04202f;box-shadow:0 0 14px rgba(47,200,247,.3)}
+.btn:hover{filter:brightness(1.08)}
+.btn:disabled{opacity:.4;cursor:not-allowed;box-shadow:none}
+.btn.g{background:var(--gr);box-shadow:0 0 14px rgba(58,217,127,.3)}
+.btn.o{background:transparent;color:var(--ink);border:1px solid var(--line2);box-shadow:none}
+
+/* log table */
+table{width:100%;border-collapse:collapse}
+th{font:700 12px/1 var(--mono);letter-spacing:.08em;color:var(--ink3);text-transform:uppercase;text-align:left;padding:14px 16px;border-bottom:1px solid var(--line2);background:rgba(6,17,31,.4)}
+th small{display:block;margin-top:6px;font-size:11px;color:var(--ink4);letter-spacing:.02em;text-transform:none}
+td{padding:12px 16px;border-bottom:1px solid var(--line);font-size:16px;font-weight:600;color:var(--ink2)}
+td.m{font-family:var(--mono);font-weight:600}
+tr.new td{animation:flash 1.6s ease}
+@keyframes flash{0%{background:rgba(58,217,127,.25)}100%{background:transparent}}
+.bad{color:var(--rd)!important;font-weight:800}
+.warn{color:var(--am)!important;font-weight:800}
+.st{font:700 12px/1 var(--mono);padding:5px 9px;border-radius:999px;background:rgba(58,217,127,.14);color:var(--gr)}
+.st.x{background:rgba(255,90,106,.14);color:var(--rd)}
+tr.edit td{background:rgba(47,200,247,.07)}
+.in{width:110px;padding:9px 11px;border-radius:8px;border:1px solid var(--line2);background:#06111f;font:600 16px/1 var(--mono);color:#fff;outline:none}
+.in:focus{border-color:var(--cy);box-shadow:0 0 0 3px rgba(47,200,247,.2)}
+.in.bad{border-color:var(--rd);box-shadow:0 0 0 3px rgba(255,90,106,.18)}
+.msg{padding:12px 20px;font-size:14px;font-weight:700;min-height:44px;color:var(--ink3)}
+.msg.bad{color:var(--rd)}
+.msg.ok{color:var(--gr)}
+
+/* before / after */
+.ba{padding:16px 20px;display:flex;flex-direction:column;gap:12px}
+.ba div{display:grid;grid-template-columns:1fr 28px 1fr;align-items:center;gap:8px}
+.ba s,.ba ins{text-decoration:none;font-size:14px;font-weight:600;line-height:1.35;padding:10px 12px;border-radius:9px}
+.ba s{color:var(--ink3);background:rgba(255,90,106,.07);border:1px solid rgba(255,90,106,.18)}
+.ba ins{color:#fff;background:rgba(58,217,127,.08);border:1px solid rgba(58,217,127,.25)}
+.ba i{font-style:normal;text-align:center;color:var(--cy);font-weight:800}
+.ba .h{grid-template-columns:1fr 28px 1fr;font:700 11px/1 var(--mono);letter-spacing:.1em;color:var(--ink4)}
+.feed{padding:6px 20px 16px;display:flex;flex-direction:column;gap:9px;overflow:hidden}
+.fi{display:flex;gap:12px;align-items:flex-start;font-size:14px;font-weight:600;color:var(--ink2);line-height:1.35}
+.fi time{font:600 12px/1.6 var(--mono);color:var(--ink4);flex:none;width:44px}
+.fi b{flex:none;width:9px;height:9px;border-radius:50%;margin-top:5px;background:var(--c,var(--cy))}
+
+/* charts */
+svg text{font-family:var(--mono);font-size:13px;fill:var(--ink3)}
+.leg{display:flex;gap:18px;font-size:13px;font-weight:600;color:var(--ink3)}
+.leg i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+
+/* report */
+.rk{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;padding:16px 20px}
+.rk div{border:1px solid var(--line);border-radius:10px;padding:14px 16px;background:rgba(6,17,31,.35)}
+.rk p{font:700 11px/1 var(--mono);letter-spacing:.1em;color:var(--ink4);text-transform:uppercase}
+.rk b{display:block;margin-top:10px;font:800 28px/1 var(--sans);color:#fff}
+.rk span{display:block;margin-top:6px;font-size:12px;font-weight:600;color:var(--ink3)}
+.rc{display:flex;flex-wrap:wrap;gap:8px;padding:0 20px}
+.rc span{font-size:13px;font-weight:700;padding:7px 12px;border-radius:999px;background:rgba(255,255,255,.06);border:1px solid var(--line2)}
+.sent{margin:16px 20px 0;display:flex;flex-direction:column;gap:8px}
+.sent div{font-size:14px;font-weight:700;color:var(--gr);display:flex;gap:10px;align-items:center}
+.sent div::before{content:"✓";display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:rgba(58,217,127,.18);font-size:12px}
+
+/* forms */
+.fm{padding:18px 20px;display:grid;gap:14px}
+.fm label{display:grid;gap:7px;font:700 12px/1 var(--mono);letter-spacing:.08em;color:var(--ink3);text-transform:uppercase}
+.sel,.txt{width:100%;padding:11px 12px;border-radius:9px;border:1px solid var(--line2);background:#06111f;font-size:16px;font-weight:600;color:#fff;outline:none}
+.sel:focus,.txt:focus{border-color:var(--cy)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+
+/* checklist */
+.cl{padding:8px 20px;display:flex;flex-direction:column}
+.ci{display:flex;align-items:center;gap:14px;padding:13px 4px;border-bottom:1px solid var(--line);font-size:16px;font-weight:600;color:var(--ink2);cursor:pointer;user-select:none}
+.ci:hover{background:rgba(255,255,255,.03)}
+.bx{flex:none;width:26px;height:26px;border-radius:7px;border:2px solid var(--line2);display:grid;place-items:center;font-weight:900;color:#04202f;transition:.15s}
+.ci.on .bx{background:var(--gr);border-color:var(--gr)}
+.ci.on .tx{color:#fff}
+.ci small{margin-left:auto;font:600 12px/1 var(--mono);color:var(--ink4)}
+.ci.ng .bx{background:var(--rd);border-color:var(--rd);color:#fff}
+.stamp{margin:18px 20px;padding:16px 18px;border-radius:12px;border:2px dashed rgba(58,217,127,.5);color:var(--gr);font-weight:800;font-size:16px;display:none}
+.stamp.on{display:block}
+
+/* kanban */
+.kb{position:absolute;left:0;right:0;top:0;bottom:0;display:grid;grid-template-columns:repeat(4,1fr) 380px;gap:14px}
+.col{position:relative;border:1px solid var(--line2);border-radius:14px;background:var(--card);display:flex;flex-direction:column;overflow:hidden}
+.col .ch h2 em{font-style:normal;font:700 12px/1 var(--mono);margin-left:8px;padding:4px 8px;border-radius:999px;background:rgba(255,255,255,.08);color:var(--ink2)}
+.cards{padding:12px;display:flex;flex-direction:column;gap:10px;overflow:auto}
+.wo{border:1px solid var(--line2);border-radius:11px;padding:13px 14px;background:rgba(6,17,31,.55);border-left:4px solid var(--c,var(--cy))}
+.wo.new{animation:flash 1.6s ease}
+.wo h3{font-size:15px;font-weight:800;color:#fff;line-height:1.3}
+.wo p{margin-top:6px;font-size:13px;font-weight:600;color:var(--ink3);line-height:1.35}
+.wo footer{margin-top:10px;display:flex;align-items:center;gap:8px}
+.wo footer span{font:700 11px/1 var(--mono);color:var(--ink4)}
+.wo footer button{margin-left:auto;font-size:13px;font-weight:800;color:var(--cy);padding:5px 10px;border-radius:7px;border:1px solid rgba(47,200,247,.4)}
+.wo footer button:hover{background:rgba(47,200,247,.12)}
+.pr{font:700 11px/1 var(--mono);padding:4px 7px;border-radius:999px;background:rgba(255,255,255,.08)}
+
+#toast{position:absolute;left:50%;top:80px;transform:translate(-50%,-20px);opacity:0;z-index:50;padding:14px 22px;border-radius:12px;background:#0d2a1d;border:1px solid rgba(58,217,127,.6);color:#d8ffe9;font-size:16px;font-weight:700;box-shadow:0 12px 40px rgba(0,0,0,.45);transition:.3s;pointer-events:none}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+#toast.err{background:#2d0f16;border-color:rgba(255,90,106,.6);color:#ffe0e4}
+.foot{position:absolute;left:20px;right:20px;bottom:14px;height:30px;display:flex;align-items:center;gap:16px;font-size:13px;font-weight:600;color:var(--ink4)}
+.foot b{color:var(--ink2)}
+</style>
+</head>
+<body>
+<div id="stage">
+  <header class="hd">
+    <div class="br"><b>NexEdge</b><span>Shop Floor</span></div>
+    <div class="bc">Plant A <i>›</i> Machining Line 2 <i>›</i> <b>Shift B · 06:00 – 14:00</b></div>
+    <nav class="sw" id="tabs">
+      <button data-tab="log" class="on">Log sheet</button>
+      <button data-tab="report">Shift report</button>
+      <button data-tab="down">Downtime</button>
+      <button data-tab="check">Checklists <em id="tbChk">3</em></button>
+      <button data-tab="wo">Work orders <em id="tbWo">2</em></button>
+    </nav>
+    <div class="clk" id="clk">--:--:--</div>
+  </header>
+
+  <section class="kp">
+    <div class="k" style="--c:var(--cy)"><p>Output vs target</p><b class="num" id="kOut">0</b><span id="kOutS"></span><div class="bar"><i id="kOutB"></i></div></div>
+    <div class="k" style="--c:var(--gr)"><p>OEE</p><b class="num" id="kOee">0</b><span id="kOeeS"></span><div class="bar"><i id="kOeeB"></i></div></div>
+    <div class="k" style="--c:var(--rd)"><p>Rejects</p><b class="num" id="kRej">0</b><span id="kRejS"></span><div class="bar"><i id="kRejB"></i></div></div>
+    <div class="k" style="--c:var(--or)"><p>Downtime</p><b class="num" id="kDt">0</b><span id="kDtS"></span><div class="bar"><i id="kDtB"></i></div></div>
+    <div class="k" style="--c:var(--am)"><p>Checklist</p><b class="num" id="kCl">0</b><span id="kClS"></span><div class="bar"><i id="kClB"></i></div></div>
+    <div class="k" style="--c:#a98bff"><p>Open work orders</p><b class="num" id="kWo">0</b><span id="kWoS"></span><div class="bar"><i id="kWoB"></i></div></div>
+  </section>
+
+  <!-- LOG SHEET -->
+  <section class="pn on" data-pn="log">
+    <div class="card" style="left:0;top:0;width:1230px;bottom:0">
+      <div class="ch"><h2>Hourly production log</h2><p>Entered on the line tablet · checked against limits as it is typed</p>
+        <div class="r"><span class="tag">REPLACES THE PAPER LOG SHEET</span></div></div>
+      <table>
+        <thead><tr>
+          <th>Hour</th><th>Output<small>pcs · target 120</small></th><th>Rejects<small>pcs</small></th>
+          <th>Spindle temp<small>°C · 35 – 55</small></th><th>Coolant pressure<small>bar · 4.0 – 7.0</small></th>
+          <th>Cycle time<small>s · 40 – 48</small></th><th>Entered by</th><th>Status</th>
+        </tr></thead>
+        <tbody id="logBody"></tbody>
+      </table>
+      <div class="msg" id="logMsg"></div>
+    </div>
+    <div class="card" style="left:1250px;right:0;top:0;height:560px">
+      <div class="ch"><h2>What changes</h2><p>Same work, no retyping</p></div>
+      <div class="ba">
+        <div class="h"><span>BEFORE · PAPER &amp; EXCEL</span><span></span><span>AFTER · AUTOMATED</span></div>
+        <div><s>Readings written on a paper sheet</s><i>→</i><ins>Typed once on a tablet, checked against limits</ins></div>
+        <div><s>Typed into Excel the next morning</s><i>→</i><ins>In the database the moment it is saved</ins></div>
+        <div><s>Shift report built by hand and emailed</s><i>→</i><ins>Report ready at shift end and sent automatically</ins></div>
+        <div><s>Downtime written as free text</s><i>→</i><ins>Reasons picked from a list, Pareto updates live</ins></div>
+        <div><s>Breakdowns reported by phone</s><i>→</i><ins>Work order raised and tracked to closure</ins></div>
+      </div>
+    </div>
+    <div class="card" style="left:1250px;right:0;top:576px;bottom:0">
+      <div class="ch"><h2>Alerts &amp; notifications</h2><p>Sent to the right person automatically</p></div>
+      <div class="feed" id="feed"></div>
+    </div>
+  </section>
+
+  <!-- SHIFT REPORT -->
+  <section class="pn" data-pn="report">
+    <div class="card" style="left:0;top:0;width:1230px;bottom:0">
+      <div class="ch"><h2>Output per hour</h2><p>Built from the log sheet · no spreadsheet needed</p>
+        <div class="r leg"><span><i style="background:var(--cy)"></i>Good parts</span><span><i style="background:var(--rd)"></i>Rejects</span><span><i style="background:var(--am);height:3px;vertical-align:3px"></i>Target</span></div></div>
+      <svg id="chOut" width="1230" height="440" viewBox="0 0 1230 440"></svg>
+      <div class="ch" style="border-top:1px solid var(--line)"><h2>Shift summary</h2><p id="repWhen"></p></div>
+      <div class="rk" id="repKpi"></div>
+    </div>
+    <div class="card" style="left:1250px;right:0;top:0;bottom:0">
+      <div class="ch"><h2>Send the shift report</h2><p>WhatsApp · email · PDF</p></div>
+      <div class="fm">
+        <label>Recipients</label>
+      </div>
+      <div class="rc"><span>Production manager</span><span>Plant head</span><span>Quality in-charge</span><span>Maintenance lead</span></div>
+      <div class="fm" style="padding-top:22px">
+        <div class="row2"><button class="btn" id="sendBtn">Send report now</button><button class="btn o" id="xlBtn">Download Excel (CSV)</button></div>
+        <p style="font-size:14px;font-weight:600;color:var(--ink3);line-height:1.5">In a live system this goes out on its own at 14:00. Need Excel for your own analysis? It is one click away, with every reading already in it.</p>
+      </div>
+      <div class="sent" id="sent"></div>
+    </div>
+  </section>
+
+  <!-- DOWNTIME -->
+  <section class="pn" data-pn="down">
+    <div class="card" style="left:0;top:0;width:1230px;height:560px">
+      <div class="ch"><h2>Downtime by reason</h2><p>Pareto · minutes this shift</p></div>
+      <svg id="chDt" width="1230" height="500" viewBox="0 0 1230 500"></svg>
+    </div>
+    <div class="card" style="left:0;top:576px;width:1230px;bottom:0">
+      <div class="ch"><h2>Downtime log</h2><p>Every stop with its reason and duration</p></div>
+      <table><thead><tr><th>Time</th><th>Machine</th><th>Reason</th><th>Minutes</th><th>Remarks</th><th>Logged by</th></tr></thead><tbody id="dtBody"></tbody></table>
+    </div>
+    <div class="card" style="left:1250px;right:0;top:0;bottom:0">
+      <div class="ch"><h2>Log a stop</h2><p>Takes ten seconds on the tablet</p></div>
+      <div class="fm">
+        <label>Machine<select class="sel" id="dtM"><option>CNC-201</option><option>CNC-202</option><option>VMC-203</option><option>Washing station</option></select></label>
+        <label>Reason<select class="sel" id="dtR"></select></label>
+        <label>Minutes<input class="txt num" id="dtMin" type="number" min="1" max="240" value="15"></label>
+        <label>Remarks<input class="txt" id="dtRem" placeholder="Optional"></label>
+        <button class="btn" id="dtBtn">Log downtime</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- CHECKLISTS -->
+  <section class="pn" data-pn="check">
+    <div class="card" style="left:0;top:0;width:940px;bottom:0">
+      <div class="ch"><h2>Start-of-shift machine &amp; safety checklist</h2><p>Click to tick · Shift+click marks not OK and raises a work order</p><div class="r"><span class="tag" id="clCount"></span></div></div>
+      <div class="cl" id="clList"></div>
+    </div>
+    <div class="card" style="left:960px;right:0;top:0;height:420px">
+      <div class="ch"><h2>Supervisor sign-off</h2><p>Replaces the signed paper sheet in the file</p></div>
+      <div class="fm">
+        <p style="font-size:15px;font-weight:600;color:var(--ink3);line-height:1.5">The shift can be signed off once every item is checked. Each tick is saved with the time and the person who made it, so audits take minutes.</p>
+        <button class="btn g" id="signBtn" disabled>Sign off checklist</button>
+      </div>
+      <div class="stamp" id="stamp"></div>
+    </div>
+    <div class="card" style="left:960px;right:0;top:436px;bottom:0">
+      <div class="ch"><h2>Checklist completion · last 7 shifts</h2><p>Green: signed off on time · orange: late</p></div>
+      <svg id="chCl" width="900" height="420" viewBox="0 0 900 420"></svg>
+    </div>
+  </section>
+
+  <!-- WORK ORDERS -->
+  <section class="pn" data-pn="wo">
+    <div class="kb">
+      <div class="col"><div class="ch"><h2>Raised<em id="c0"></em></h2></div><div class="cards" data-col="0"></div></div>
+      <div class="col"><div class="ch"><h2>Assigned<em id="c1"></em></h2></div><div class="cards" data-col="1"></div></div>
+      <div class="col"><div class="ch"><h2>In progress<em id="c2"></em></h2></div><div class="cards" data-col="2"></div></div>
+      <div class="col"><div class="ch"><h2>Closed<em id="c3"></em></h2></div><div class="cards" data-col="3"></div></div>
+      <div class="col"><div class="ch"><h2>Raise a work order</h2></div>
+        <div class="fm">
+          <label>Machine<select class="sel" id="woM"><option>CNC-201</option><option>CNC-202</option><option>VMC-203</option><option>Washing station</option><option>Compressor</option></select></label>
+          <label>Problem<input class="txt" id="woT" value="Unusual noise from spindle"></label>
+          <label>Priority<select class="sel" id="woP"><option>High</option><option selected>Medium</option><option>Low</option></select></label>
+          <button class="btn" id="woBtn">Raise work order</button>
+          <p style="font-size:14px;font-weight:600;color:var(--ink3);line-height:1.5">The maintenance lead gets it on WhatsApp straight away. Click <b style="color:var(--cy)">Move →</b> on a card to take it through to closure.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="foot"><span>Concept demo built by <b>NexEdge Systems</b> · sample data</span><span style="margin-left:auto">Works on a tablet at the machine · data stays on your servers</span></div>
+  <div id="toast"></div>
+</div>
+
+<script>
+(() => {
+  const W = 1920, H = 1200, stage = document.getElementById('stage');
+  let scale = 1;
+  function fit() {
+    scale = Math.min(innerWidth / W, innerHeight / H);
+    stage.style.transform = `translate(${(innerWidth - W * scale) / 2}px,${(innerHeight - H * scale) / 2}px) scale(${scale})`;
+  }
+  addEventListener('resize', fit); fit();
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+  // ---------- sample data ----------
+  const TARGET = 120, MACHINES = 4, IDEAL_RATE = 135; // line output at ideal speed, pcs per hour
+  const LIM = { temp: [35, 55], pres: [4, 7], ct: [40, 48] };
+  const OPS = ['R. Patil', 'S. Kale', 'A. Shinde', 'M. Jadhav'];
+  const log = [
+    { h: 6, out: 118, rej: 2, temp: 41.2, pres: 5.6, ct: 44.1, by: 'R. Patil' },
+    { h: 7, out: 121, rej: 1, temp: 44.8, pres: 5.4, ct: 43.6, by: 'R. Patil' },
+    { h: 8, out: 96, rej: 3, temp: 47.5, pres: 3.6, ct: 46.9, by: 'S. Kale' },
+    { h: 9, out: 112, rej: 2, temp: 49.1, pres: 5.2, ct: 45.0, by: 'S. Kale' },
+  ];
+  const REASONS = ['Tool change', 'Material shortage', 'Breakdown · mechanical', 'Breakdown · electrical', 'Quality check', 'Setup / changeover', 'No operator'];
+  const down = [
+    { t: '06:40', m: 'CNC-201', r: 'Tool change', min: 12, rem: 'Insert worn', by: 'R. Patil' },
+    { t: '08:05', m: 'CNC-202', r: 'Breakdown · mechanical', min: 26, rem: 'Coolant pump pressure low', by: 'S. Kale' },
+    { t: '09:20', m: 'VMC-203', r: 'Material shortage', min: 14, rem: 'Waiting for blanks from stores', by: 'S. Kale' },
+    { t: '09:48', m: 'CNC-201', r: 'Quality check', min: 8, rem: 'First-off inspection', by: 'A. Shinde' },
+  ];
+  const checklist = [
+    ['Guards and interlocks in place', 1], ['Emergency stop tested', 1], ['Coolant level OK', 1], ['Lubrication oil level OK', 1],
+    ['Air pressure 6 bar or more', 1], ['Chips cleared from the bed', 1], ['Gauges calibrated and in date', 1],
+    ['Fire extinguisher accessible', 0], ['PPE worn by all operators', 0], ['First-off part approved by quality', 0],
+  ].map(([t, on]) => ({ t, on: !!on, at: on ? '06:0' + Math.floor(Math.random() * 9) : '', ng: false }));
+  let woSeq = 1043;
+  const wos = [
+    { id: 1039, m: 'CNC-202', t: 'Coolant pump pressure low', p: 'High', col: 2, by: 'S. Kale', at: '08:07' },
+    { id: 1040, m: 'Washing station', t: 'Nozzle partly blocked', p: 'Low', col: 1, by: 'A. Shinde', at: '07:15' },
+    { id: 1041, m: 'VMC-203', t: 'Tool magazine slow to index', p: 'Medium', col: 0, by: 'M. Jadhav', at: '09:02' },
+    { id: 1042, m: 'Compressor', t: 'Drain valve leaking', p: 'Low', col: 0, by: 'R. Patil', at: '09:30' },
+    { id: 1036, m: 'CNC-201', t: 'Chuck pressure fluctuating', p: 'Medium', col: 3, by: 'R. Patil', at: 'Yesterday' },
+  ];
+  const feed = [
+    { t: '08:04', c: 'var(--rd)', m: 'Coolant pressure 3.6 bar on CNC-202 is below 4.0. Shift supervisor notified on WhatsApp.' },
+    { t: '08:07', c: 'var(--or)', m: 'Work order WO-1039 raised for CNC-202 from the log sheet.' },
+    { t: '09:00', c: 'var(--am)', m: 'Hour 08:00 output 96 pcs, 20 % below target. Reason requested from the line.' },
+    { t: '09:35', c: 'var(--cy)', m: 'Spindle temperature on CNC-201 rising for 3 hours (41 → 49 °C). Maintenance informed.' },
+  ];
+
+  // ---------- helpers ----------
+  const pad = (n) => String(n).padStart(2, '0');
+  const hh = (h) => `${pad(h)}:00`;
+  const sum = (a, f) => a.reduce((s, x) => s + f(x), 0);
+  const cls = (v, [lo, hi]) => (v < lo || v > hi ? 'bad' : v < lo + (hi - lo) * 0.08 || v > hi - (hi - lo) * 0.08 ? 'warn' : '');
+  const fails = (r) => ['temp', 'pres', 'ct'].filter((k) => r[k] < LIM[k][0] || r[k] > LIM[k][1]);
+  let toastT;
+  function toast(m, err) { const t = $('toast'); t.textContent = m; t.className = 'on' + (err ? ' err' : ''); clearTimeout(toastT); toastT = setTimeout(() => (t.className = ''), 3200); }
+  // Demo clock: real minutes and seconds, but the hour follows the shift so times stay inside 06:00 - 14:00.
+  const shiftHour = () => Math.min(13, log[log.length - 1].h + 1);
+  const nowHM = () => `${pad(shiftHour())}:${pad(new Date().getMinutes())}`;
+
+  // ---------- KPIs ----------
+  function stats() {
+    const hours = log.length, out = sum(log, (r) => r.out), rej = sum(log, (r) => r.rej), dt = sum(down, (d) => d.min);
+    const planned = hours * 60 * MACHINES, A = Math.max(0, 1 - dt / planned);
+    const P = Math.min(1, out / (IDEAL_RATE * hours * Math.max(A, 0.01))), Q = out ? (out - rej) / out : 1;
+    return { hours, out, rej, dt, A, P, Q, oee: A * P * Q, tgt: hours * TARGET };
+  }
+  function kpis() {
+    const s = stats(), done = checklist.filter((c) => c.on).length, open = wos.filter((w) => w.col < 3).length;
+    $('kOut').innerHTML = `${s.out}<small>/ ${s.tgt}</small>`; $('kOutS').textContent = `${s.hours} of 8 hours logged · ${(s.out / s.tgt * 100).toFixed(1)} %`; $('kOutB').style.width = Math.min(100, s.out / s.tgt * 100) + '%';
+    $('kOee').innerHTML = `${(s.oee * 100).toFixed(1)}<small>%</small>`; $('kOeeS').textContent = `A ${(s.A * 100).toFixed(0)} % · P ${(s.P * 100).toFixed(0)} % · Q ${(s.Q * 100).toFixed(1)} %`; $('kOeeB').style.width = s.oee * 100 + '%';
+    $('kRej').innerHTML = `${s.rej}<small>pcs</small>`; $('kRejS').textContent = `${(s.rej / Math.max(1, s.out) * 100).toFixed(2)} % of output`; $('kRejB').style.width = Math.min(100, s.rej / Math.max(1, s.out) * 100 * 20) + '%';
+    $('kDt').innerHTML = `${s.dt}<small>min</small>`; $('kDtS').textContent = `${down.length} stops · top: ${pareto()[0]?.r ?? '-'}`; $('kDtB').style.width = Math.min(100, s.dt / 120 * 100) + '%';
+    $('kCl').innerHTML = `${done}<small>/ ${checklist.length}</small>`; $('kClS').textContent = done === checklist.length ? 'Complete' : `${checklist.length - done} item(s) pending`; $('kClB').style.width = done / checklist.length * 100 + '%';
+    $('kWo').innerHTML = `${open}<small>open</small>`; $('kWoS').textContent = `${wos.filter((w) => w.p === 'High' && w.col < 3).length} high priority · ${wos.filter((w) => w.col === 3).length} closed`; $('kWoB').style.width = Math.min(100, open / 8 * 100) + '%';
+    $('tbChk').textContent = checklist.length - done; $('tbChk').style.display = done === checklist.length ? 'none' : '';
+    $('tbWo').textContent = wos.filter((w) => w.col === 0).length; $('tbWo').style.display = wos.some((w) => w.col === 0) ? '' : 'none';
+  }
+
+  // ---------- log sheet ----------
+  let draft = null;
+  function newDraft() {
+    if (log.length >= 8) return null;
+    const last = log[log.length - 1];
+    return { h: last.h + 1, out: '', rej: '', temp: '', pres: '', ct: '', by: OPS[(log.length >> 1) % OPS.length] };
+  }
+  function renderLog(flashLast) {
+    const rows = log.map((r, i) => {
+      const f = fails(r);
+      return `<tr class="${flashLast && i === log.length - 1 ? 'new' : ''}"><td class="m">${hh(r.h)}</td>
+        <td class="m ${r.out < TARGET * 0.9 ? 'warn' : ''}">${r.out}</td><td class="m">${r.rej}</td>
+        <td class="m ${cls(r.temp, LIM.temp)}">${r.temp.toFixed(1)}</td><td class="m ${cls(r.pres, LIM.pres)}">${r.pres.toFixed(1)}</td>
+        <td class="m ${cls(r.ct, LIM.ct)}">${r.ct.toFixed(1)}</td><td>${esc(r.by)}</td>
+        <td>${f.length ? `<span class="st x">${f.length} OUT OF LIMIT</span>` : '<span class="st">OK</span>'}</td></tr>`;
+    });
+    if (draft) {
+      const inp = (k, ph) => `<input class="in num" data-k="${k}" placeholder="${ph}" inputmode="decimal" value="${draft[k]}">`;
+      rows.push(`<tr class="edit"><td class="m" style="color:#fff">${hh(draft.h)}</td><td>${inp('out', '120')}</td><td>${inp('rej', '0')}</td>
+        <td>${inp('temp', '45.0')}</td><td>${inp('pres', '5.5')}</td><td>${inp('ct', '44.0')}</td><td>${esc(draft.by)}</td>
+        <td><button class="btn" id="saveBtn">Save hour</button></td></tr>`);
+      for (let h = draft.h + 1; h < 14; h++) rows.push(`<tr><td class="m" style="color:var(--ink4)">${hh(h)}</td><td colspan="7" style="color:var(--ink4);font-size:14px">Pending</td></tr>`);
+    } else {
+      rows.push(`<tr><td colspan="8" style="color:var(--gr);font-weight:800">Shift complete. The report has been built from these readings.</td></tr>`);
+    }
+    $('logBody').innerHTML = rows.join('');
+    if (draft) {
+      document.querySelectorAll('#logBody .in').forEach((el) => el.addEventListener('input', () => { draft[el.dataset.k] = el.value; validate(false); }));
+      $('saveBtn').addEventListener('click', save);
+      $('logBody').addEventListener('keydown', (e) => { if (e.key === 'Enter') save(); });
+    }
+  }
+  function validate(final) {
+    const msgs = [], bad = new Set();
+    const n = (k) => (draft[k] === '' ? NaN : Number(draft[k]));
+    const need = { out: 'Output', rej: 'Rejects', temp: 'Spindle temp', pres: 'Coolant pressure', ct: 'Cycle time' };
+    for (const k in need) {
+      const v = n(k);
+      if (draft[k] === '') { if (final) { msgs.push(`${need[k]} is required`); bad.add(k); } continue; }
+      if (Number.isNaN(v) || v < 0) { msgs.push(`${need[k]} must be a number`); bad.add(k); continue; }
+      if (LIM[k] && (v < LIM[k][0] || v > LIM[k][1])) { msgs.push(`${need[k]} ${v} is outside ${LIM[k][0]} – ${LIM[k][1]}`); bad.add(k); }
+    }
+    if (!Number.isNaN(n('rej')) && !Number.isNaN(n('out')) && n('rej') > n('out')) { msgs.push('Rejects cannot be more than output'); bad.add('rej'); }
+    document.querySelectorAll('#logBody .in').forEach((el) => el.classList.toggle('bad', bad.has(el.dataset.k)));
+    const m = $('logMsg');
+    if (msgs.length) { m.className = 'msg bad'; m.textContent = '⚠ ' + msgs.join(' · ') + (final ? '' : '  (you can still save: the supervisor will be alerted)'); }
+    else { m.className = 'msg'; m.textContent = draft && Object.values(draft).some((x) => x === '') ? 'Type the readings for this hour. Each value is checked against its limit as you type.' : ''; }
+    return { msgs, bad };
+  }
+  function save() {
+    const req = ['out', 'rej', 'temp', 'pres', 'ct'];
+    if (req.some((k) => draft[k] === '' || Number.isNaN(Number(draft[k])))) { validate(true); toast('Fill in every reading before saving', true); return; }
+    if (Number(draft.rej) > Number(draft.out)) { validate(true); toast('Rejects cannot be more than output', true); return; }
+    const r = { h: draft.h, out: Math.round(+draft.out), rej: Math.round(+draft.rej), temp: +draft.temp, pres: +draft.pres, ct: +draft.ct, by: draft.by };
+    log.push(r);
+    const f = fails(r), t = `${pad(r.h + 1)}:0${Math.floor(Math.random() * 5)}`;
+    const names = { temp: 'Spindle temperature', pres: 'Coolant pressure', ct: 'Cycle time' };
+    f.forEach((k) => feed.unshift({ t, c: 'var(--rd)', m: `${names[k]} ${r[k]} at ${hh(r.h)} is outside ${LIM[k][0]} – ${LIM[k][1]}. Supervisor notified on WhatsApp.` }));
+    if (r.out < TARGET * 0.9) feed.unshift({ t, c: 'var(--am)', m: `Hour ${hh(r.h)} output ${r.out} pcs, ${Math.round((1 - r.out / TARGET) * 100)} % below target. Reason requested from the line.` });
+    if (!f.length && r.out >= TARGET * 0.9) feed.unshift({ t, c: 'var(--gr)', m: `Hour ${hh(r.h)} saved by ${r.by}: all readings within limits.` });
+    draft = newDraft();
+    $('logMsg').className = 'msg ok'; $('logMsg').textContent = `✓ ${hh(r.h)} saved and added to the shift report. No retyping into Excel.`;
+    renderLog(true); renderFeed(); renderAll();
+    toast(`${hh(r.h)} saved · report updated`);
+    const first = document.querySelector('#logBody .in'); if (first) first.focus();
+  }
+  function renderFeed() {
+    $('feed').innerHTML = feed.slice(0, 8).map((f) => `<div class="fi"><time>${f.t}</time><b style="--c:${f.c}"></b><span>${esc(f.m)}</span></div>`).join('');
+  }
+
+  // ---------- report ----------
+  function renderReport() {
+    const svg = $('chOut'), w = 1230, h = 440, l = 70, r = 30, t = 30, b = 50, n = 8, bw = (w - l - r) / n;
+    const max = 140, y = (v) => t + (h - t - b) * (1 - v / max);
+    let s = '';
+    for (let v = 0; v <= max; v += 20) s += `<line x1="${l}" x2="${w - r}" y1="${y(v)}" y2="${y(v)}" stroke="rgba(130,170,220,.12)"/><text x="${l - 12}" y="${y(v) + 4}" text-anchor="end">${v}</text>`;
+    for (let i = 0; i < n; i++) {
+      const x = l + i * bw + bw * 0.2, bwi = bw * 0.6, row = log[i];
+      s += `<text x="${x + bwi / 2}" y="${h - b + 26}" text-anchor="middle">${hh(6 + i)}</text>`;
+      if (!row) { s += `<rect x="${x}" y="${y(TARGET)}" width="${bwi}" height="${y(0) - y(TARGET)}" fill="none" stroke="rgba(130,170,220,.25)" stroke-dasharray="5 5" rx="5"/>`; continue; }
+      const good = row.out - row.rej;
+      s += `<rect x="${x}" y="${y(good)}" width="${bwi}" height="${y(0) - y(good)}" fill="#2fc8f7" rx="5"/>`;
+      s += `<rect x="${x}" y="${y(row.out)}" width="${bwi}" height="${y(good) - y(row.out)}" fill="#ff5a6a"/>`;
+      s += `<text x="${x + bwi / 2}" y="${y(row.out) - 10}" text-anchor="middle" style="fill:#fff;font-weight:700">${row.out}</text>`;
+    }
+    s += `<line x1="${l}" x2="${w - r}" y1="${y(TARGET)}" y2="${y(TARGET)}" stroke="#ffbf3c" stroke-width="3" stroke-dasharray="10 6"/><text x="${w - r}" y="${y(TARGET) - 8}" text-anchor="end" style="fill:#ffbf3c">TARGET 120</text>`;
+    svg.innerHTML = s;
+    const st = stats(), top = pareto()[0];
+    $('repWhen').textContent = `Shift B · ${st.hours} of 8 hours · built automatically from the log`;
+    $('repKpi').innerHTML = [
+      ['Good parts', st.out - st.rej, `${st.out} made · ${st.rej} rejected`],
+      ['OEE', (st.oee * 100).toFixed(1) + ' %', `Availability ${(st.A * 100).toFixed(0)} % · Performance ${(st.P * 100).toFixed(0)} %`],
+      ['Downtime', st.dt + ' min', top ? `Biggest: ${top.r} (${top.min} min)` : 'No stops'],
+      ['Limit breaches', sum(log, (r) => fails(r).length), 'Each one alerted when it happened'],
+    ].map(([p, b2, s2]) => `<div><p>${p}</p><b class="num">${b2}</b><span>${esc(s2)}</span></div>`).join('');
+  }
+  $('sendBtn').addEventListener('click', () => {
+    const st = stats(), t = nowHM();
+    $('sent').innerHTML = `<div>${t} · WhatsApp summary sent to 4 people</div><div>${t} · PDF report emailed to production@plant-a.example</div><div>${t} · ${st.hours} hours, ${st.out} parts, OEE ${(st.oee * 100).toFixed(1)} % saved to the database</div>`;
+    toast('Shift report sent (simulated in this demo)');
+  });
+  $('xlBtn').addEventListener('click', () => {
+    const head = 'Hour,Output,Rejects,Spindle temp (C),Coolant pressure (bar),Cycle time (s),Entered by';
+    const csv = [head, ...log.map((r) => [hh(r.h), r.out, r.rej, r.temp, r.pres, r.ct, r.by].join(','))].join('\n');
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
+    a.download = 'shift-B-line-2-sample.csv'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    toast('Excel-ready CSV downloaded');
+  });
+
+  // ---------- downtime ----------
+  function pareto() {
+    const m = {}; down.forEach((d) => (m[d.r] = (m[d.r] || 0) + d.min));
+    return Object.entries(m).map(([r, min]) => ({ r, min })).sort((a, b) => b.min - a.min);
+  }
+  $('dtR').innerHTML = REASONS.map((r) => `<option>${r}</option>`).join('');
+  function renderDown(flash) {
+    const p = pareto(), total = sum(p, (x) => x.min) || 1, svg = $('chDt');
+    const l = 260, r = 90, t = 24, rowH = Math.min(62, (500 - 50) / Math.max(1, p.length)), max = Math.max(...p.map((x) => x.min), 10);
+    let s = '', cum = 0;
+    p.forEach((x, i) => {
+      cum += x.min; const y = t + i * rowH, w = (1230 - l - r - 90) * (x.min / max);
+      s += `<text x="${l - 16}" y="${y + rowH / 2 + 5}" text-anchor="end" style="fill:#cad6e7;font-family:Manrope;font-size:15px;font-weight:700">${esc(x.r)}</text>`;
+      s += `<rect x="${l}" y="${y + rowH * 0.18}" width="${Math.max(4, w)}" height="${rowH * 0.64}" rx="6" fill="${i === 0 ? '#ff7b22' : '#2fc8f7'}" opacity="${i === 0 ? 1 : 0.85}"/>`;
+      s += `<text x="${l + w + 12}" y="${y + rowH / 2 + 5}" style="fill:#fff;font-weight:700">${x.min} min</text>`;
+      s += `<text x="${1230 - 20}" y="${y + rowH / 2 + 5}" text-anchor="end">${Math.round(cum / total * 100)} %</text>`;
+    });
+    svg.innerHTML = s + `<text x="${1230 - 20}" y="16" text-anchor="end" style="fill:#6b85a5">CUMULATIVE</text>`;
+    $('dtBody').innerHTML = down.slice().reverse().slice(0, 6).map((d, i) => `<tr class="${flash && i === 0 ? 'new' : ''}"><td class="m">${d.t}</td><td>${esc(d.m)}</td><td>${esc(d.r)}</td><td class="m">${d.min}</td><td style="color:var(--ink3)">${esc(d.rem || '-')}</td><td>${esc(d.by)}</td></tr>`).join('');
+  }
+  $('dtBtn').addEventListener('click', () => {
+    const min = Math.round(Number($('dtMin').value));
+    if (!min || min < 1 || min > 240) { toast('Minutes must be between 1 and 240', true); return; }
+    const d = { t: nowHM(), m: $('dtM').value, r: $('dtR').value, min, rem: $('dtRem').value.trim(), by: OPS[2] };
+    down.push(d);
+    feed.unshift({ t: d.t, c: 'var(--or)', m: `${d.m} stopped ${d.min} min: ${d.r}.` });
+    if (d.r.startsWith('Breakdown')) { wos.push({ id: woSeq++, m: d.m, t: d.rem || d.r, p: 'High', col: 0, by: d.by, at: d.t, fresh: true }); toast(`Logged · work order WO-${woSeq - 1} raised automatically`); }
+    else toast('Downtime logged · Pareto updated');
+    $('dtRem').value = '';
+    renderDown(true); renderFeed(); renderAll();
+  });
+
+  // ---------- checklist ----------
+  function renderChecklist() {
+    const done = checklist.filter((c) => c.on).length;
+    $('clCount').textContent = `${done} / ${checklist.length} DONE`;
+    $('clList').innerHTML = checklist.map((c, i) => `<div class="ci ${c.on ? 'on' : ''} ${c.ng ? 'ng' : ''}" data-i="${i}"><span class="bx">${c.ng ? '!' : c.on ? '✓' : ''}</span><span class="tx">${esc(c.t)}</span><small>${c.ng ? 'NOT OK · WO raised' : c.on ? 'Ticked ' + c.at : ''}</small></div>`).join('');
+    $('signBtn').disabled = done !== checklist.length || $('stamp').classList.contains('on');
+    renderClChart();
+  }
+  $('clList').addEventListener('click', (e) => {
+    const el = e.target.closest('.ci'); if (!el || $('stamp').classList.contains('on')) return;
+    const c = checklist[+el.dataset.i];
+    if (c.ng) return;
+    if (e.shiftKey || e.altKey) { c.ng = true; c.on = true; c.at = nowHM(); wos.push({ id: woSeq++, m: 'CNC-201', t: c.t + ': not OK', p: 'Medium', col: 0, by: OPS[0], at: c.at, fresh: true }); toast(`Marked not OK · WO-${woSeq - 1} raised`); }
+    else { c.on = !c.on; c.at = c.on ? nowHM() : ''; }
+    renderChecklist(); renderAll();
+  });
+  $('signBtn').addEventListener('click', () => {
+    $('stamp').innerHTML = `✓ Signed off by Shift Supervisor (B. More) at ${nowHM()}<br><span style="font-size:13px;color:var(--ink3);font-weight:600">Saved with every tick and timestamp. No paper file needed.</span>`;
+    $('stamp').classList.add('on'); toast('Checklist signed off'); renderChecklist();
+  });
+  function renderClChart() {
+    const d = [[100, 1], [100, 0], [90, 1], [100, 1], [80, 0], [100, 1]], done = checklist.filter((c) => c.on).length;
+    d.push([Math.round(done / checklist.length * 100), $('stamp').classList.contains('on') ? 1 : 0]);
+    const lab = ['A', 'B', 'C', 'A', 'B', 'C', 'Now'], svg = $('chCl'), l = 60, b = 50, t = 30, w = 900, h = 420, bw = (w - l - 30) / 7;
+    let s = '';
+    for (let v = 0; v <= 100; v += 25) { const y = t + (h - t - b) * (1 - v / 100); s += `<line x1="${l}" x2="${w - 30}" y1="${y}" y2="${y}" stroke="rgba(130,170,220,.12)"/><text x="${l - 10}" y="${y + 4}" text-anchor="end">${v}%</text>`; }
+    d.forEach(([v, ok], i) => {
+      const x = l + i * bw + bw * 0.22, bwi = bw * 0.56, y = t + (h - t - b) * (1 - v / 100);
+      s += `<rect x="${x}" y="${y}" width="${bwi}" height="${h - b - y}" rx="5" fill="${ok ? '#3ad97f' : i === 6 ? '#ffbf3c' : '#ff7b22'}"/>`;
+      s += `<text x="${x + bwi / 2}" y="${h - b + 24}" text-anchor="middle">${lab[i]}</text>`;
+    });
+    svg.innerHTML = s;
+  }
+
+  // ---------- work orders ----------
+  const PC = { High: 'var(--rd)', Medium: 'var(--am)', Low: 'var(--cy)' };
+  function renderWo() {
+    for (let c = 0; c < 4; c++) {
+      const list = wos.filter((w) => w.col === c);
+      $('c' + c).textContent = list.length;
+      document.querySelector(`[data-col="${c}"]`).innerHTML = list.map((w) => `<div class="wo ${w.fresh ? 'new' : ''}" style="--c:${PC[w.p]}"><h3>WO-${w.id} · ${esc(w.m)}</h3><p>${esc(w.t)}</p>
+        <footer><span class="pr" style="color:${PC[w.p]}">${w.p.toUpperCase()}</span><span>${esc(w.by)} · ${w.at}</span>${c < 3 ? `<button data-id="${w.id}">Move →</button>` : ''}</footer></div>`).join('');
+    }
+    wos.forEach((w) => (w.fresh = false));
+  }
+  document.querySelector('.kb').addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-id]'); if (!b) return;
+    const w = wos.find((x) => x.id === +b.dataset.id); w.col++; w.fresh = true;
+    if (w.col === 3) feed.unshift({ t: nowHM(), c: 'var(--gr)', m: `WO-${w.id} on ${w.m} closed by maintenance.` });
+    renderWo(); renderFeed(); kpis();
+  });
+  $('woBtn').addEventListener('click', () => {
+    const t = $('woT').value.trim(); if (!t) { toast('Describe the problem first', true); return; }
+    wos.push({ id: woSeq++, m: $('woM').value, t, p: $('woP').value, col: 0, by: OPS[3], at: nowHM(), fresh: true });
+    feed.unshift({ t: nowHM(), c: 'var(--or)', m: `WO-${woSeq - 1} raised for ${$('woM').value}: ${t}. Maintenance lead notified.` });
+    toast(`WO-${woSeq - 1} raised · maintenance lead notified`); renderWo(); renderFeed(); kpis();
+  });
+
+  // ---------- tabs ----------
+  $('tabs').addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-tab]'); if (!b) return;
+    document.querySelectorAll('#tabs button').forEach((x) => x.classList.toggle('on', x === b));
+    document.querySelectorAll('.pn').forEach((p) => p.classList.toggle('on', p.dataset.pn === b.dataset.tab));
+    if (location.hash !== '#' + b.dataset.tab) history.replaceState(null, '', '#' + b.dataset.tab);
+  });
+  const start = location.hash.slice(1);
+  if (start) document.querySelector(`#tabs button[data-tab="${start}"]`)?.click();
+
+  function renderAll() { kpis(); renderReport(); renderDown(false); renderChecklist(); renderWo(); }
+  draft = newDraft();
+  renderLog(false); renderFeed(); renderAll(); validate(false);
+  const tick = () => { const d = new Date(); $('clk').textContent = `${pad(shiftHour())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`; };
+  tick(); setInterval(tick, 1000);
+})();
+</script>
+<div style="position:fixed;left:50%;bottom:10px;transform:translateX(-50%);z-index:9999;font:600 12px/1 Manrope,system-ui,sans-serif;letter-spacing:.04em;color:#cfe3ff;background:rgba(8,14,28,.85);border:1px solid rgba(110,172,233,.45);border-radius:999px;padding:7px 14px;pointer-events:none">Concept demo · sample data · built by NexEdge Systems</div>
+</body>
+</html>

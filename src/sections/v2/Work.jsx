@@ -90,12 +90,12 @@ export default function Work() {
           <p className="eyebrow text-sky">Dashboard walkthroughs</p>
           <h3 className="mt-3 font-display text-2xl font-bold text-white sm:text-3xl">Watch our dashboards in action</h3>
           <p className="mt-3 text-[15px] leading-relaxed text-slate-300">
-            Screen recordings of dashboards we built for clients, running on sample data with client names removed.
+            Screen recordings of dashboards we built for clients, running on sample data with client names removed, and of our shop floor automation concept demo.
           </p>
         </Reveal>
-        <div className="mt-8 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-8 grid gap-5 md:grid-cols-2">
           {walkthroughs.map((w, i) => (
-            <Reveal key={w.slug} delay={i * 0.08} className={i === 2 ? 'md:col-span-2 lg:col-span-1' : ''}>
+            <Reveal key={w.slug} delay={(i % 2) * 0.08}>
               <ProjectTile project={w} onOpen={setOpen} className="h-full" />
             </Reveal>
           ))}
@@ -107,7 +107,8 @@ export default function Work() {
           <div>
             <VideoPlayer src={open.video.src} webm={open.video.webm} poster={open.video.poster} title={open.title} duration={open.video.duration} className="aspect-video rounded-xl" />
             <p className="mt-3 text-[12px] text-slate-500">
-              {open.recording ? 'Screen recording of the dashboard running on sample data. Client name and real values withheld.' : 'Walkthrough recreated with sample data. Client name and real values withheld.'}
+              {open.type === 'concept' ? 'Screen recording of our concept demo, running on sample data.' : open.recording ? 'Screen recording of the dashboard running on sample data. Client name and real values withheld.' : 'Walkthrough recreated with sample data. Client name and real values withheld.'}
+              {open.demo && <> <a href={open.demo} target="_blank" rel="noopener" className="font-semibold text-aqua hover:underline">Try the live demo</a></>}
             </p>
             <p className="mt-5 text-[15px] leading-relaxed text-slate-300">{open.overview}</p>
             {open.challenge && <div className="mt-6 grid gap-5 sm:grid-cols-2">

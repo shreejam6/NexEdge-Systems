@@ -128,6 +128,40 @@ export const services = [
     ],
     industries: ['power-generation', 'metals-aluminium', 'manufacturing', 'process-industries'],
   },
+  {
+    slug: 'shop-floor-automation',
+    title: 'Shop Floor & Manual Process Automation',
+    homeTitle: 'Shop Floor Automation',
+    icon: 'Factory',
+    featured: true,
+    short: 'Replace paper log sheets, Excel registers and manual reports with simple apps for the shop floor: data entered once, checked, and reported automatically.',
+    overview:
+      'Much of a plant still runs on paper log sheets, Excel registers and reports built by hand at the end of every shift. We turn that manual work into simple web apps that run on a tablet or PC at the machine: readings are entered once and checked against limits, reports and alerts go out on their own, and every record is searchable. Where your machines already record the data, we read it directly instead.',
+    problems: [
+      'Readings written on paper and typed into Excel again the next day',
+      'Shift and daily reports built by hand from several spreadsheets',
+      'Downtime and rejects recorded as free text that nobody can analyse',
+      'Checklists and sign-offs kept on paper files that are hard to audit',
+      'Breakdowns reported by phone, with no record of when they were fixed',
+    ],
+    deliverables: [
+      'A study of your current sheets, registers and reports, and what each one is used for',
+      'Digital log sheets and forms with limit checks and required fields',
+      'Automatic shift, daily and monthly reports by email, WhatsApp or PDF',
+      'Downtime, OEE, rejects and checklist tracking with live dashboards',
+      'Work orders and approvals tracked from request to closure',
+      'Excel import of your old records and Excel export whenever you need it',
+    ],
+    capabilities: ['Digital log sheets & forms', 'Excel & report automation', 'OEE & downtime tracking', 'Checklists & approvals', 'Email / WhatsApp alerts', 'Tablet-friendly web apps'],
+    useCases: [
+      'Hourly production log sheet replaced by a tablet app',
+      'Shift report that builds and sends itself at shift end',
+      'Downtime reasons and Pareto for a machining line',
+      'Start-of-shift safety checklist with supervisor sign-off',
+      'Maintenance work orders raised from the shop floor',
+    ],
+    industries: ['manufacturing', 'metals-aluminium', 'process-industries', 'power-generation'],
+  },
 ]
 
 export const featuredServices = services.filter((s) => s.featured)

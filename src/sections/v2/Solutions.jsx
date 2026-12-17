@@ -11,7 +11,7 @@ import { getDashboard, getProject } from '../../data/projects'
 function Visual({ industry }) {
   const project = getProject(industry.demo)
   const dash = getDashboard(industry.demo)
-  const shot = project ? { img: project.video.poster, title: project.title, kind: 'Case study', href: '/#portfolio' } : dash && { img: dash.poster, title: dash.title, kind: 'Demo dashboard', href: dash.href }
+  const shot = project ? { img: project.video.poster, title: project.title, kind: 'Case study', href: '/#portfolio' } : dash && { img: dash.poster, title: dash.title, kind: dash.concept ? 'Concept demo' : 'Demo dashboard', href: dash.href }
   if (shot) {
     return (
       <figure className="overflow-hidden rounded-2xl border border-white/10 bg-ink">

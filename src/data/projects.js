@@ -96,7 +96,8 @@ export const projects = [
 
 /**
  * Dashboard walkthroughs: screen recordings of dashboards we built for clients, running on
- * generated sample data, with client names and real set points removed.
+ * generated sample data, with client names and real set points removed, plus a recording of
+ * our shop floor concept demo (type: 'concept').
  */
 const recording = (slug, duration) => ({ src: `/work/${slug}.mp4`, poster: `/work/${slug}-poster.jpg`, duration, uploaded: '2026-12-17', sample: true })
 
@@ -140,6 +141,20 @@ export const walkthroughs = [
       'A web portal for the quality and process teams of a steel melt shop. It covers process performance by stage (EOF, LRF, VD and continuous casting), heat-by-heat parameter trends against set points, control charts with Cp and Cpk, defect analysis that links inclusions, cracks and segregation to the process data of each heat, and a timeline of every heat through the shop.',
     technologies: ['MES and lab data', 'Statistical process control', 'Python API', 'Web portal'],
   },
+  {
+    slug: 'shop-floor-digital-logbook',
+    title: 'Shop Floor Digital Logbook',
+    type: 'concept',
+    category: 'Shop Floor Automation',
+    industry: 'Manufacturing',
+    recording: true,
+    demo: '/demos/shop-floor-digital-logbook.html',
+    video: recording('shop-floor-digital-logbook', '1:26'),
+    summary: 'The paper log sheet, shift report, downtime register, safety checklist and breakdown book of a machining line, in one tablet app.',
+    overview:
+      'A concept demo of how we replace paper and Excel on the shop floor. Operators enter each hour\'s readings once on a tablet and every value is checked against its limit as it is typed. The shift report builds itself and goes out by WhatsApp, email or PDF. Downtime is logged with reasons from a list so the Pareto shows what to fix first, the start-of-shift checklist is signed off on screen, and breakdowns become work orders tracked until they are closed.',
+    technologies: ['Digital log sheets', 'Automatic shift reports', 'OEE & downtime', 'Checklists', 'Work orders'],
+  },
 ]
 
 /**
@@ -154,6 +169,7 @@ export const dashboards = [
   { slug: 'mill-monitoring', title: 'Mill Monitoring', service: 'Process Monitoring', text: 'Every coal mill: flow, outlet temperature, current and the best mill combination for the load.' },
   { slug: 'air-preheater-performance', title: 'Air Preheater Performance', service: 'Process Monitoring', text: 'Gas-side efficiency, air leakage and X-ratio for both air preheaters.' },
   { slug: 'cooling-tower-performance', title: 'Cooling Tower Performance', service: 'Process Monitoring', text: 'Range, approach and cooling tower capability against design conditions.' },
+  { slug: 'shop-floor-digital-logbook', title: 'Shop Floor Digital Logbook', service: 'Shop Floor Automation', concept: true, text: 'Concept demo: hourly log sheet with limit checks, a shift report that builds itself, downtime Pareto, checklists and work orders. Try typing a reading.' },
 ].map((d) => ({ ...d, href: `/demos/${d.slug}.html`, poster: `/demos/posters/${d.slug}.webp` }))
 
 export const getProject = (slug) => projects.find((p) => p.slug === slug)
