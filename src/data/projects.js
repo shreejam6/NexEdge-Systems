@@ -95,6 +95,54 @@ export const projects = [
 ]
 
 /**
+ * Dashboard walkthroughs: screen recordings of dashboards we built for clients, running on
+ * generated sample data, with client names and real set points removed.
+ */
+const recording = (slug, duration) => ({ src: `/work/${slug}.mp4`, poster: `/work/${slug}-poster.jpg`, duration, uploaded: '2026-12-17', sample: true })
+
+export const walkthroughs = [
+  {
+    slug: 'soot-blower-effectiveness-dashboard',
+    title: 'Soot Blower Effectiveness Dashboard',
+    type: 'client',
+    category: 'Process Monitoring',
+    industry: 'Thermal Power Plants',
+    recording: true,
+    video: recording('soot-blower-effectiveness-dashboard', '1:13'),
+    summary: 'Every soot blowing event on every unit: which blowers ran, which were missed, and the effect on the boiler before and after.',
+    overview:
+      'A control-room dashboard connected to the plant historian. It shows live load and soot blowing status for every unit, builds an effectiveness report for each soot blowing event (which blowers ran, for how long and which were missed) and compares boiler parameters 30 minutes before, 30 minutes after and 1 hour after the cycle. The sheet exports to Excel or CSV.',
+    technologies: ['Plant historian data', 'Python', 'Live dashboards', 'Excel / CSV reports'],
+  },
+  {
+    slug: 'turbine-health-monitoring-dashboard',
+    title: 'Turbine Health Monitoring',
+    type: 'client',
+    category: 'Predictive Maintenance',
+    industry: 'Thermal Power Plants',
+    recording: true,
+    video: recording('turbine-health-monitoring-dashboard', '1:08'),
+    summary: 'Bearing vibration, axial shift and thrust pad temperatures on every turbine, against limits that move with load.',
+    overview:
+      'A monitoring service and dashboard that learns the normal range of every turbine supervisory parameter at each load band from historical data. It gives each turbine a health index, raises early warnings and critical alarms only when a parameter stays outside its band, and keeps an alarm log for maintenance planning.',
+    technologies: ['Load-aware dynamic limits', 'Health index', 'Python', 'Alarm engine'],
+  },
+  {
+    slug: 'qa-process-control-portal',
+    title: 'QA Process Control Portal',
+    type: 'client',
+    category: 'Process Monitoring',
+    industry: 'Steel',
+    recording: true,
+    video: recording('qa-process-control-portal', '1:41'),
+    summary: 'Process performance, parameter trends, process capability and defect analysis for every heat in a steel melt shop.',
+    overview:
+      'A web portal for the quality and process teams of a steel melt shop. It covers process performance by stage (EOF, LRF, VD and continuous casting), heat-by-heat parameter trends against set points, control charts with Cp and Cpk, defect analysis that links inclusions, cracks and segregation to the process data of each heat, and a timeline of every heat through the shop.',
+    technologies: ['MES and lab data', 'Statistical process control', 'Python API', 'Web portal'],
+  },
+]
+
+/**
  * Demo dashboards: interactive copies of screens we built for clients, with client
  * names removed and every value changed. Each opens at /demos/<slug>.html.
  */

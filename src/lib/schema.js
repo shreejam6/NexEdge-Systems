@@ -5,7 +5,7 @@
  */
 import { site } from '../data/site.js'
 import { homeSeo, servicePages } from '../data/seo.js'
-import { projects } from '../data/projects.js'
+import { projects, walkthroughs } from '../data/projects.js'
 
 const ORG_ID = `${site.url}/#organization`
 
@@ -97,14 +97,14 @@ export function servicePageSchema(page) {
 
 /** VideoObject entries for portfolio projects that have a demo video. */
 export function projectVideoSchemas() {
-  return projects
+  return [...projects, ...walkthroughs]
     .filter((p) => p.video)
     .map((p) => {
       const [m, sec] = p.video.duration.split(':').map(Number)
       return {
         '@context': 'https://schema.org',
         '@type': 'VideoObject',
-        name: `${p.title} — case study walkthrough by ${site.name} (sample data)`,
+        name: `${p.title} — ${p.recording ? 'dashboard walkthrough' : 'case study walkthrough'} by ${site.name} (sample data)`,
         description: p.summary,
         thumbnailUrl: `${site.url}${p.video.poster}`,
         contentUrl: `${site.url}${p.video.src}`,

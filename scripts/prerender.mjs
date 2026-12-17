@@ -15,7 +15,7 @@ import { site } from '../src/data/site.js'
 import { homeSeo, servicePages } from '../src/data/seo.js'
 import { industries } from '../src/data/industries.js'
 import { organizationSchema, projectVideoSchemas, servicePageSchema } from '../src/lib/schema.js'
-import { projects } from '../src/data/projects.js'
+import { projects, walkthroughs } from '../src/data/projects.js'
 
 const dist = fileURLToPath(new URL('../dist/', import.meta.url))
 const template = readFileSync(join(dist, 'index.html'), 'utf8')
@@ -77,6 +77,7 @@ renderPage({
     `<h2>Our services</h2>${serviceLinks(servicePages)}` +
     `<h2>Industries we serve</h2>${ul(industries.map((i) => esc(i.title)))}` +
     `<h2>Problems we have solved</h2>${ul(projects.filter((p) => p.video).map((p) => `<strong>${esc(p.title)}</strong> — ${esc(p.summary)}`))}` +
+    `<h2>Dashboard walkthroughs</h2>${ul(walkthroughs.map((p) => `<strong>${esc(p.title)}</strong> — ${esc(p.summary)}`))}` +
     contactHtml(),
 })
 

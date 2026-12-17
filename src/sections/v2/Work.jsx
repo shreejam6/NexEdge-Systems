@@ -5,7 +5,7 @@ import VideoPlayer from '../../components/ui/VideoPlayer'
 import Reveal from '../../components/ui/Reveal'
 import AnchorLink from '../../components/AnchorLink'
 import { Eyebrow, Hl, PillButton, SpinBadge, Title } from '../../components/v2/Kit'
-import { getDashboard, getProject, projectTypes } from '../../data/projects'
+import { getDashboard, getProject, projectTypes, walkthroughs } from '../../data/projects'
 
 /** A case-study screen; opens its demo video. */
 function ProjectTile({ project, onOpen, className = '', tall = false }) {
@@ -85,15 +85,32 @@ export default function Work() {
             <p className="font-display text-lg font-bold text-white">Have a problem like these?</p>
           </Reveal>
         </div>
+
+        <Reveal className="mt-16 max-w-2xl sm:mt-20">
+          <p className="eyebrow text-sky">Dashboard walkthroughs</p>
+          <h3 className="mt-3 font-display text-2xl font-bold text-white sm:text-3xl">Watch our dashboards in action</h3>
+          <p className="mt-3 text-[15px] leading-relaxed text-slate-300">
+            Screen recordings of dashboards we built for clients, running on sample data with client names removed.
+          </p>
+        </Reveal>
+        <div className="mt-8 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+          {walkthroughs.map((w, i) => (
+            <Reveal key={w.slug} delay={i * 0.08} className={i === 2 ? 'md:col-span-2 lg:col-span-1' : ''}>
+              <ProjectTile project={w} onOpen={setOpen} className="h-full" />
+            </Reveal>
+          ))}
+        </div>
       </div>
 
       <Modal open={Boolean(open)} onClose={close} title={open?.title ?? ''} label={open && `${projectTypes[open.type]?.label} · ${open.industry}`} wide>
         {open && (
           <div>
             <VideoPlayer src={open.video.src} webm={open.video.webm} poster={open.video.poster} title={open.title} duration={open.video.duration} className="aspect-video rounded-xl" />
-            <p className="mt-3 text-[12px] text-slate-500">Walkthrough recreated with sample data. Client name and real values withheld.</p>
+            <p className="mt-3 text-[12px] text-slate-500">
+              {open.recording ? 'Screen recording of the dashboard running on sample data. Client name and real values withheld.' : 'Walkthrough recreated with sample data. Client name and real values withheld.'}
+            </p>
             <p className="mt-5 text-[15px] leading-relaxed text-slate-300">{open.overview}</p>
-            <div className="mt-6 grid gap-5 sm:grid-cols-2">
+            {open.challenge && <div className="mt-6 grid gap-5 sm:grid-cols-2">
               <div className="rounded-xl border border-white/10 p-5">
                 <p className="eyebrow text-sky">The problem</p>
                 <p className="mt-2 text-[14px] leading-relaxed text-slate-300">{open.challenge}</p>
@@ -102,7 +119,7 @@ export default function Work() {
                 <p className="eyebrow text-leaf">What we built</p>
                 <p className="mt-2 text-[14px] leading-relaxed text-slate-300">{open.solution}</p>
               </div>
-            </div>
+            </div>}
             {open.technologies?.length > 0 && (
               <ul className="mt-5 flex flex-wrap gap-2">
                 {open.technologies.map((t) => <li key={t} className="rounded-full border border-white/12 px-3 py-1 text-xs text-slate-300">{t}</li>)}

@@ -9,7 +9,7 @@ import Icon from './icons/Icon'
 import { mainNav, secondaryNav } from '../data/navigation'
 import { services } from '../data/services'
 import { industries } from '../data/industries'
-import { dashboards, projects } from '../data/projects'
+import { dashboards, projects, walkthroughs } from '../data/projects'
 import { lockScroll, unlockScroll } from '../lib/scroll'
 
 /* ---------- Dropdown panels (data-driven, all link to in-page sections) ---------- */
@@ -64,6 +64,14 @@ function WorkMenu({ onNavigate }) {
         <p className="eyebrow px-2.5 text-sky">Case studies</p>
         <ul className="mt-2 space-y-0.5">
           {projects.map((p) => (
+            <li key={p.slug}>
+              <AnchorLink to="/#portfolio" onClick={onNavigate} className="block rounded-lg px-2.5 py-2 text-[13px] font-medium text-slate-200 transition-colors hover:bg-white/[0.05] hover:text-white">{p.title}</AnchorLink>
+            </li>
+          ))}
+        </ul>
+        <p className="eyebrow mt-4 px-2.5 text-sky">Dashboard walkthroughs</p>
+        <ul className="mt-2 space-y-0.5">
+          {walkthroughs.map((p) => (
             <li key={p.slug}>
               <AnchorLink to="/#portfolio" onClick={onNavigate} className="block rounded-lg px-2.5 py-2 text-[13px] font-medium text-slate-200 transition-colors hover:bg-white/[0.05] hover:text-white">{p.title}</AnchorLink>
             </li>
